@@ -69,6 +69,23 @@ main{max-width:1160px;padding:0 18px 44px}.categories{gap:9px;margin:16px 0 12px
  .rail-card img,.rail-emoji{width:60px;height:60px;flex:0 0 60px}
 }
 @media(max-width:380px){.pic{height:158px}}
+
+/* Final mobile storefront visibility and motion fix */
+@media(max-width:750px){
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important}
+  .pic{height:180px!important}
+  .info{padding:12px!important}
+  .info h3{font-size:14px!important}
+  .price{font-size:17px!important}
+  .rail-card{width:200px!important;flex:0 0 200px!important;min-height:96px!important;padding:12px!important}
+  .rail-card img,.rail-emoji{width:68px!important;height:68px!important;flex:0 0 68px!important}
+  .rail-name{font-size:14px!important}
+  .rail-price{font-size:13px!important}
+}
+.rail-window{overflow:hidden!important;touch-action:pan-y}
+.rail-track{display:flex!important;width:max-content!important;animation:railMove 8s linear infinite!important;animation-play-state:running!important;will-change:transform}
+.product-rail:hover .rail-track,.product-rail:active .rail-track{animation-play-state:running!important}
+@keyframes railMove{0%{transform:translate3d(0,0,0)}100%{transform:translate3d(-50%,0,0)}}
 </style>
 
 </head>
