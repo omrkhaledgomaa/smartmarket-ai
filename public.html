@@ -134,6 +134,28 @@ function deleteProductLocal(id){if(!confirm('حذف المنتج؟'))return;let 
 
 function exportOrdersCSV(){if(!orders.length){alert('لا توجد طلبات لتصديرها.');return;}const rows=[['رقم الطلب','التاريخ','العميل','الهاتف','العنوان','المنتجات','قبل الخصم','قيمة الخصم','الشحن','الإجمالي النهائي','الحالة']];orders.forEach(o=>rows.push([o.orderNo||'',o.date||'',o.name||'',o.phone||'',o.addr||'',(o.items||[]).map(it=>`${it.product} x${it.qty}`).join(' | '),o.subtotal??o.total??0,o.discount||0,o.shipping||0,o.total||0,o.status||'جديد']));const csv='\ufeff'+rows.map(r=>r.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(',')).join('\r\n');const blob=new Blob([csv],{type:'text/csv;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='smartmarket-orders-'+new Date().toISOString().slice(0,10)+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 function printReceipt(i){const o=orders[i];if(!o)return;const products=(o.items||[]).map(it=>`<tr><td>${esc(it.product)}</td><td>${Number(it.qty)||0}</td><td>${Number(it.price).toLocaleString('ar-EG')} ج.م</td><td>${(Number(it.price)*Number(it.qty)).toLocaleString('ar-EG')} ج.م</td></tr>`).join('');const w=window.open('','_blank','width=650,height=700');if(!w){alert('السماح بالنوافذ المنبثقة مطلوب لطباعة الإيصال.');return;}w.document.write(`<!doctype html><html lang="ar"><meta charset="utf-8"><title>إيصال ${esc(o.orderNo)}</title><style>body{font-family:Tahoma,Arial;direction:rtl;padding:24px;color:#15243a}h1{color:#2259d6}table{border-collapse:collapse;width:100%;margin-top:20px}th,td{border:1px solid #ddd;padding:9px;text-align:right}th{background:#f3f6fb}.total{font-size:20px;font-weight:bold;margin-top:20px}
+
+/* Restore roomy mobile product cards and clearly visible continuous motion */
+.product-rail{border:1px solid #dce6f7}
+.rail-track{animation:railMove 20s linear infinite!important;will-change:transform;transform:translate3d(0,0,0)}
+.product-rail:hover .rail-track{animation-play-state:running!important}
+.rail-card{width:184px;flex-basis:184px;min-height:88px;padding:11px;gap:10px}
+.rail-card img,.rail-emoji{width:64px;height:64px;flex-basis:64px}
+.rail-name{font-size:13px}
+.rail-price{font-size:12px}
+@media(max-width:750px){
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+ .pic{height:172px}
+ .info{padding:12px}
+ .info h3{font-size:14px}
+ .price{font-size:17px}
+ .add{font-size:13px;padding:10px}
+ .product-rail{margin:14px 0 20px}
+ .rail-track{animation:railMove 18s linear infinite!important}
+ .rail-card{width:176px;flex-basis:176px;min-height:86px}
+ .rail-card img,.rail-emoji{width:60px;height:60px;flex-basis:60px}
+}
+@media(max-width:380px){.pic{height:158px}}
 </style><h1>SmartMarket AI</h1><h2>إيصال طلب تجريبي</h2><p><b>رقم الطلب:</b> ${esc(o.orderNo||'')}<br><b>التاريخ:</b> ${esc(o.date||'')}<br><b>العميل:</b> ${esc(o.name||'')}<br><b>الهاتف:</b> ${esc(o.phone||'')}<br><b>العنوان:</b> ${esc(o.addr||'')}<br><b>الحالة:</b> ${esc(o.status||'جديد')}</p><table><thead><tr><th>المنتج</th><th>العدد</th><th>السعر</th><th>الإجمالي</th></tr></thead><tbody>${products}</tbody></table><div class="total">الإجمالي قبل الخصم: ${Number(o.subtotal??o.total??0).toLocaleString('ar-EG')} جنيه<br>الخصم: ${Number(o.discount||0).toLocaleString('ar-EG')} جنيه<br>الشحن: ${Number(o.shipping||0).toLocaleString('ar-EG')} جنيه<br>الإجمالي النهائي: ${Number(o.total||0).toLocaleString('ar-EG')} جنيه</div><p>هذا إيصال من نموذج تجريبي.</p><script>window.onload=()=>window.print()<\/script></html>`);w.document.close();}
 function exportBackup(){const data={version:12,exportedAt:new Date().toISOString(),products:items,orders,cart,favorites,settings:{shippingFee,lowStockThreshold},coupons};const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='smartmarket-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();URL.revokeObjectURL(url);}
 function importBackup(event){const file=event.target.files?.[0];if(!file)return;const reader=new FileReader();reader.onload=()=>{try{const data=JSON.parse(reader.result);if(!Array.isArray(data.products)||!Array.isArray(data.orders))throw new Error('bad format');if(!confirm('استيراد النسخة سيستبدل المنتجات والطلبات الحالية على هذا الجهاز. هل تريد المتابعة؟'))return;items.splice(0,items.length,...data.products);orders=data.orders;cart=data.cart||{};favorites=Array.isArray(data.favorites)?data.favorites:[];coupons=Array.isArray(data.coupons)?data.coupons.filter(validCouponShape):defaultCoupons();saveCoupons();shippingFee=Math.max(0,Number(data.settings?.shippingFee||0));lowStockThreshold=Math.max(0,Number(data.settings?.lowStockThreshold??3));localStorage.setItem('sm_shipping_fee',String(shippingFee));localStorage.setItem('sm_low_stock_threshold',String(lowStockThreshold));document.getElementById('lowstockthreshold').value=lowStockThreshold;localStorage.setItem('sm_favorites',JSON.stringify(favorites));localStorage.setItem('sm_products',JSON.stringify(items));localStorage.setItem('sm_orders',JSON.stringify(orders));localStorage.setItem('sm_cart',JSON.stringify(cart));renderCats();renderProducts();renderOrders();updateCartCount();alert('تم استيراد النسخة الاحتياطية.');}catch(e){alert('ملف النسخة الاحتياطية غير صالح أو غير متوافق.');}};reader.readAsText(file);event.target.value='';}
