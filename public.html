@@ -22,6 +22,31 @@ main{max-width:1160px;padding:0 18px 44px}.categories{gap:9px;margin:16px 0 12px
 @media(max-width:750px){.top{display:grid;grid-template-columns:1fr auto;gap:10px;padding:11px 14px}.logo{font-size:21px}.search{grid-column:1/-1;grid-row:2;min-width:0;width:100%;padding:8px 11px}.cartbtn{grid-column:2;grid-row:1;padding:10px 12px}.hero{margin:13px 14px 15px;padding:22px 20px;grid-template-columns:1fr;gap:18px;min-height:0;border-radius:23px}.hero h1{font-size:29px;line-height:1.4;margin-bottom:8px}.hero p{font-size:14px;line-height:1.9;margin:8px 0 16px}.heroart img{height:170px;width:100%;transform:none}.heroart:before{right:12px;bottom:10px;font-size:16px}.main{padding:0}.categories{gap:7px}.chip{padding:9px 12px;font-size:13px}.sectionhead h2{font-size:19px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.pic{height:145px}.info{padding:10px}.info h3{font-size:13px}.desc{font-size:12px;min-height:30px}.price{font-size:16px;margin:9px 0}.add{font-size:12px;padding:9px}.ai{margin:22px 0;padding:15px}.footer{padding:24px 15px}}
 @media(max-width:380px){.logo{font-size:19px}.hero h1{font-size:26px}.pic{height:125px}.info h3{font-size:12px}}
 
+/* SmartMarket mobile polish + continuous product rail */
+.hero{position:relative;isolation:isolate;overflow:hidden}
+.hero:after{content:"";position:absolute;inset:-40% auto -40% -35%;width:42%;background:linear-gradient(90deg,transparent,#ffffff18,transparent);transform:skewX(-18deg);animation:heroSweep 7s ease-in-out infinite;pointer-events:none}
+@keyframes heroSweep{0%,35%{left:-45%}75%,100%{left:115%}}
+.product .pic img{object-fit:contain;padding:8px;transform:none}
+.product:hover .pic img{transform:none}
+.product .pic{background:linear-gradient(145deg,#f0f4fb,#fff)}
+.product-rail{margin:14px 0 22px;padding:13px 0 16px;border:1px solid #dce6f7;border-radius:18px;background:#fff;overflow:hidden;box-shadow:0 5px 18px #12243d08}
+.rail-title{font-weight:900;color:var(--ink);padding:0 15px 11px;font-size:15px}
+.rail-window{overflow:hidden;direction:ltr}
+.rail-track{display:flex;gap:12px;width:max-content;animation:railMove 34s linear infinite}
+.product-rail:hover .rail-track{animation-play-state:paused}
+.rail-card{direction:rtl;width:148px;flex:0 0 148px;border:1px solid #e5eaf2;border-radius:13px;background:#f9fbff;padding:9px;display:flex;align-items:center;gap:8px;min-height:72px}
+.rail-card img{width:48px;height:48px;object-fit:contain;border-radius:9px;background:#fff}
+.rail-emoji{width:48px;height:48px;display:grid;place-items:center;background:#fff;border-radius:9px;font-size:27px;flex:0 0 48px}
+.rail-name{font-size:12px;font-weight:800;line-height:1.5;color:var(--ink)}
+.rail-price{font-size:11px;color:var(--blue);font-weight:900;margin-top:3px}
+@keyframes railMove{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.overlay{padding:10px}
+.modal{width:min(760px,100%);max-height:92vh}
+#productoverlay .modal{width:min(760px,100%)}
+@media(max-width:750px){.product-rail{margin:12px 0 18px;border-radius:15px}.rail-track{animation-duration:27s}.rail-card{width:136px;flex-basis:136px}.overlay{align-items:flex-end;padding:8px}#productoverlay{align-items:center}#productoverlay .modal{width:100%;max-height:88vh;padding:16px;border-radius:20px}.detailvisual{min-height:150px}.detailphoto{max-height:260px;object-fit:contain}}
+@media(prefers-reduced-motion:reduce){.hero:after,.rail-track{animation:none!important}}
+
+
 </style>
 
 </head>
@@ -106,30 +131,6 @@ function deleteProductLocal(id){if(!confirm('حذف المنتج؟'))return;let 
 
 function exportOrdersCSV(){if(!orders.length){alert('لا توجد طلبات لتصديرها.');return;}const rows=[['رقم الطلب','التاريخ','العميل','الهاتف','العنوان','المنتجات','قبل الخصم','قيمة الخصم','الشحن','الإجمالي النهائي','الحالة']];orders.forEach(o=>rows.push([o.orderNo||'',o.date||'',o.name||'',o.phone||'',o.addr||'',(o.items||[]).map(it=>`${it.product} x${it.qty}`).join(' | '),o.subtotal??o.total??0,o.discount||0,o.shipping||0,o.total||0,o.status||'جديد']));const csv='\ufeff'+rows.map(r=>r.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(',')).join('\r\n');const blob=new Blob([csv],{type:'text/csv;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='smartmarket-orders-'+new Date().toISOString().slice(0,10)+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 function printReceipt(i){const o=orders[i];if(!o)return;const products=(o.items||[]).map(it=>`<tr><td>${esc(it.product)}</td><td>${Number(it.qty)||0}</td><td>${Number(it.price).toLocaleString('ar-EG')} ج.م</td><td>${(Number(it.price)*Number(it.qty)).toLocaleString('ar-EG')} ج.م</td></tr>`).join('');const w=window.open('','_blank','width=650,height=700');if(!w){alert('السماح بالنوافذ المنبثقة مطلوب لطباعة الإيصال.');return;}w.document.write(`<!doctype html><html lang="ar"><meta charset="utf-8"><title>إيصال ${esc(o.orderNo)}</title><style>body{font-family:Tahoma,Arial;direction:rtl;padding:24px;color:#15243a}h1{color:#2259d6}table{border-collapse:collapse;width:100%;margin-top:20px}th,td{border:1px solid #ddd;padding:9px;text-align:right}th{background:#f3f6fb}.total{font-size:20px;font-weight:bold;margin-top:20px}
-/* SmartMarket mobile polish + continuous product rail */
-.hero{position:relative;isolation:isolate;overflow:hidden}
-.hero:after{content:"";position:absolute;inset:-40% auto -40% -35%;width:42%;background:linear-gradient(90deg,transparent,#ffffff18,transparent);transform:skewX(-18deg);animation:heroSweep 7s ease-in-out infinite;pointer-events:none}
-@keyframes heroSweep{0%,35%{left:-45%}75%,100%{left:115%}}
-.product .pic img{object-fit:contain;padding:8px;transform:none}
-.product:hover .pic img{transform:none}
-.product .pic{background:linear-gradient(145deg,#f0f4fb,#fff)}
-.product-rail{margin:14px 0 22px;padding:13px 0 16px;border:1px solid #dce6f7;border-radius:18px;background:#fff;overflow:hidden;box-shadow:0 5px 18px #12243d08}
-.rail-title{font-weight:900;color:var(--ink);padding:0 15px 11px;font-size:15px}
-.rail-window{overflow:hidden;direction:ltr}
-.rail-track{display:flex;gap:12px;width:max-content;animation:railMove 34s linear infinite}
-.product-rail:hover .rail-track{animation-play-state:paused}
-.rail-card{direction:rtl;width:148px;flex:0 0 148px;border:1px solid #e5eaf2;border-radius:13px;background:#f9fbff;padding:9px;display:flex;align-items:center;gap:8px;min-height:72px}
-.rail-card img{width:48px;height:48px;object-fit:contain;border-radius:9px;background:#fff}
-.rail-emoji{width:48px;height:48px;display:grid;place-items:center;background:#fff;border-radius:9px;font-size:27px;flex:0 0 48px}
-.rail-name{font-size:12px;font-weight:800;line-height:1.5;color:var(--ink)}
-.rail-price{font-size:11px;color:var(--blue);font-weight:900;margin-top:3px}
-@keyframes railMove{from{transform:translateX(0)}to{transform:translateX(-50%)}}
-.overlay{padding:10px}
-.modal{width:min(760px,100%);max-height:92vh}
-#productoverlay .modal{width:min(760px,100%)}
-@media(max-width:750px){.product-rail{margin:12px 0 18px;border-radius:15px}.rail-track{animation-duration:27s}.rail-card{width:136px;flex-basis:136px}.overlay{align-items:flex-end;padding:8px}#productoverlay{align-items:center}#productoverlay .modal{width:100%;max-height:88vh;padding:16px;border-radius:20px}.detailvisual{min-height:150px}.detailphoto{max-height:260px;object-fit:contain}}
-@media(prefers-reduced-motion:reduce){.hero:after,.rail-track{animation:none!important}}
-
 </style><h1>SmartMarket AI</h1><h2>إيصال طلب تجريبي</h2><p><b>رقم الطلب:</b> ${esc(o.orderNo||'')}<br><b>التاريخ:</b> ${esc(o.date||'')}<br><b>العميل:</b> ${esc(o.name||'')}<br><b>الهاتف:</b> ${esc(o.phone||'')}<br><b>العنوان:</b> ${esc(o.addr||'')}<br><b>الحالة:</b> ${esc(o.status||'جديد')}</p><table><thead><tr><th>المنتج</th><th>العدد</th><th>السعر</th><th>الإجمالي</th></tr></thead><tbody>${products}</tbody></table><div class="total">الإجمالي قبل الخصم: ${Number(o.subtotal??o.total??0).toLocaleString('ar-EG')} جنيه<br>الخصم: ${Number(o.discount||0).toLocaleString('ar-EG')} جنيه<br>الشحن: ${Number(o.shipping||0).toLocaleString('ar-EG')} جنيه<br>الإجمالي النهائي: ${Number(o.total||0).toLocaleString('ar-EG')} جنيه</div><p>هذا إيصال من نموذج تجريبي.</p><script>window.onload=()=>window.print()<\/script></html>`);w.document.close();}
 function exportBackup(){const data={version:12,exportedAt:new Date().toISOString(),products:items,orders,cart,favorites,settings:{shippingFee,lowStockThreshold},coupons};const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='smartmarket-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();URL.revokeObjectURL(url);}
 function importBackup(event){const file=event.target.files?.[0];if(!file)return;const reader=new FileReader();reader.onload=()=>{try{const data=JSON.parse(reader.result);if(!Array.isArray(data.products)||!Array.isArray(data.orders))throw new Error('bad format');if(!confirm('استيراد النسخة سيستبدل المنتجات والطلبات الحالية على هذا الجهاز. هل تريد المتابعة؟'))return;items.splice(0,items.length,...data.products);orders=data.orders;cart=data.cart||{};favorites=Array.isArray(data.favorites)?data.favorites:[];coupons=Array.isArray(data.coupons)?data.coupons.filter(validCouponShape):defaultCoupons();saveCoupons();shippingFee=Math.max(0,Number(data.settings?.shippingFee||0));lowStockThreshold=Math.max(0,Number(data.settings?.lowStockThreshold??3));localStorage.setItem('sm_shipping_fee',String(shippingFee));localStorage.setItem('sm_low_stock_threshold',String(lowStockThreshold));document.getElementById('lowstockthreshold').value=lowStockThreshold;localStorage.setItem('sm_favorites',JSON.stringify(favorites));localStorage.setItem('sm_products',JSON.stringify(items));localStorage.setItem('sm_orders',JSON.stringify(orders));localStorage.setItem('sm_cart',JSON.stringify(cart));renderCats();renderProducts();renderOrders();updateCartCount();alert('تم استيراد النسخة الاحتياطية.');}catch(e){alert('ملف النسخة الاحتياطية غير صالح أو غير متوافق.');}};reader.readAsText(file);event.target.value='';}
