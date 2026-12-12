@@ -60,11 +60,7 @@ header{border-top:4px solid var(--sm-motion-blue)!important}
 @media(max-width:750px){.hero:after{right:8%;}.heroart{animation-duration:6.5s}.sm-hero-carousel{min-height:165px!important}.sm-hero-carousel .sm-slide{height:100%!important}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
 </style>
-`);w.document.close();}
-function exportBackup(){const data={version:12,exportedAt:new Date().toISOString(),products:items,orders,cart,favorites,settings:{shippingFee,lowStockThreshold},coupons};const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='smartmarket-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();URL.revokeObjectURL(url);}
-function importBackup(event){const file=event.target.files?.[0];if(!file)return;const reader=new FileReader();reader.onload=()=>{try{const data=JSON.parse(reader.result);if(!Array.isArray(data.products)||!Array.isArray(data.orders))throw new Error('bad format');if(!confirm('استيراد النسخة سيستبدل المنتجات والطلبات الحالية على هذا الجهاز. هل تريد المتابعة؟'))return;items.splice(0,items.length,...data.products);orders=data.orders;cart=data.cart||{};favorites=Array.isArray(data.favorites)?data.favorites:[];coupons=Array.isArray(data.coupons)?data.coupons.filter(validCouponShape):defaultCoupons();saveCoupons();shippingFee=Math.max(0,Number(data.settings?.shippingFee||0));lowStockThreshold=Math.max(0,Number(data.settings?.lowStockThreshold??3));localStorage.setItem('sm_shipping_fee',String(shippingFee));localStorage.setItem('sm_low_stock_threshold',String(lowStockThreshold));document.getElementById('lowstockthreshold').value=lowStockThreshold;localStorage.setItem('sm_favorites',JSON.stringify(favorites));localStorage.setItem('sm_products',JSON.stringify(items));localStorage.setItem('sm_orders',JSON.stringify(orders));localStorage.setItem('sm_cart',JSON.stringify(cart));renderCats();renderProducts();renderOrders();updateCartCount();alert('تم استيراد النسخة الاحتياطية.');}catch(e){alert('ملف النسخة الاحتياطية غير صالح أو غير متوافق.');}};reader.readAsText(file);event.target.value='';}
-renderCats();renderProducts();updateCartCount();
-</script>\n<script>
+<script>
 // Server-connected storefront mode: the API becomes the authoritative product/order source.
 let serverMode=false;
 async function initServerMode(){try{
